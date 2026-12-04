@@ -8,13 +8,14 @@ Trabalho pratico 1: editor de texto com lista duplamente ligada (cada no = uma l
 - Elemento 3: (nome, n.o de matricula)
 
 ## Ficheiros
-- `lista.h` / `lista.c` - TAD Editor (lista duplamente ligada + cursor + undo)
-- `main.c` - programa principal (menu interativo)
-- `teste.c` - programa de teste do TAD
+- `include/lista.h` - interface do TAD Editor
+- `src/lista.c` - implementacao do TAD Editor (lista duplamente ligada + cursor + undo)
+- `src/main.c` - programa principal (menu interativo)
+- `src/teste.c` - programa de teste do TAD
 
 ## Compilar e executar (Windows, gcc)
-    gcc -g -Wall -Wextra main.c lista.c -o editor.exe
-    gcc -g -Wall -Wextra teste.c lista.c -o teste.exe
+    gcc -g -Wall -Wextra src/main.c src/lista.c -Iinclude -o editor.exe
+    gcc -g -Wall -Wextra src/teste.c src/lista.c -Iinclude -o teste.exe
     .\teste.exe
     .\editor.exe
 

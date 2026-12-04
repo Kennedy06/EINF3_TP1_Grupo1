@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "lista.h"
+#include "../include/lista.h"
 
 /* Liberta o no destacado de uma remocao anterior e limpa o registo de undo.
  * Chamar antes de registar uma nova insercao/remocao em e->ultima. */

@@ -5,7 +5,7 @@
       "label": "Compilar editor",
       "type": "shell",
       "command": "gcc",
-      "args": ["-g", "-Wall", "-Wextra", "main.c", "lista.c", "-o", "editor.exe"],
+      "args": ["-g", "-Wall", "-Wextra", "src/main.c", "src/lista.c", "-Iinclude", "-o", "editor.exe"],
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": ["$gcc"]
     },
@@ -13,7 +13,7 @@
       "label": "Compilar teste",
       "type": "shell",
       "command": "gcc",
-      "args": ["-g", "-Wall", "-Wextra", "teste.c", "lista.c", "-o", "teste.exe"],
+      "args": ["-g", "-Wall", "-Wextra", "src/teste.c", "src/lista.c", "-Iinclude", "-o", "teste.exe"],
       "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": ["$gcc"]
     },

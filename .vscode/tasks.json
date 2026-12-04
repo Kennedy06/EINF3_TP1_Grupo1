@@ -2,16 +2,28 @@
   "version": "2.0.0",
   "tasks": [
     {
-      "label": "Compilar C",
+      "label": "Compilar editor",
       "type": "shell",
       "command": "gcc",
       "args": [
         "-g", "-Wall", "-Wextra",
-        "${file}",
-        "-o", "${fileDirname}\\${fileBasenameNoExtension}.exe"
+        "src/main.c", "src/lista.c", "-Iinclude",
+        "-o", "editor.exe"
       ],
       "options": { "cwd": "${workspaceFolder}" },
       "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Compilar teste",
+      "type": "shell",
+      "command": "gcc",
+      "args": [
+        "-g", "-Wall", "-Wextra",
+        "src/teste.c", "src/lista.c", "-Iinclude",
+        "-o", "teste.exe"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
       "problemMatcher": ["$gcc"]
     }
   ]

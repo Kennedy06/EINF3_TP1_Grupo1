@@ -8,8 +8,8 @@
       "args": [],
       "stopAtEntry": false,
       "externalConsole": true,
-      "cwd": "c:/Users/Tepsy - Buale/Documents/Kennedy/EINF3_TP1_Grupo1",
-      "program": "c:/Users/Tepsy - Buale/Documents/Kennedy/EINF3_TP1_Grupo1/build/Debug/outDebug",
+      "cwd": "${workspaceFolder}",
+      "program": "${workspaceFolder}/editor.exe",
       "MIMode": "gdb",
       "miDebuggerPath": "gdb",
       "setupCommands": [

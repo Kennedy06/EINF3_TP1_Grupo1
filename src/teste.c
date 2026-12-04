@@ -1,7 +1,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
-#include "lista.h"
+#include "../include/lista.h"
 
 /* Programa de teste do TAD. Compilar com lista.c (NAO com main.c). */
 
