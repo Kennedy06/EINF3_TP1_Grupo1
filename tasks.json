@@ -1,0 +1,27 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Compilar editor",
+      "type": "shell",
+      "command": "gcc",
+      "args": ["-g", "-Wall", "-Wextra", "main.c", "lista.c", "-o", "editor.exe"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Compilar teste",
+      "type": "shell",
+      "command": "gcc",
+      "args": ["-g", "-Wall", "-Wextra", "teste.c", "lista.c", "-o", "teste.exe"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": ["$gcc"]
+    },
+    {
+      "label": "Compilar tudo",
+      "dependsOn": ["Compilar editor", "Compilar teste"],
+      "dependsOrder": "sequence",
+      "group": { "kind": "build", "isDefault": true }
+    }
+  ]
+}

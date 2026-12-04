@@ -1,0 +1,4 @@
+# executaveis e objetos (nao se enviam)
+*.exe
+*.o
+*.out
