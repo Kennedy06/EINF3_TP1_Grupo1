@@ -3,7 +3,7 @@
 Trabalho pratico 1: editor de texto com lista duplamente ligada (cada no = uma linha).
 
 ## Grupo
-- Elemento 1: (nome, n.o de matricula)
+- Elemento 1: Kennedy Buale - 20251968
 - Elemento 2: (nome, n.o de matricula)
 - Elemento 3: (nome, n.o de matricula)
 
