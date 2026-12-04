@@ -4,7 +4,7 @@ Trabalho pratico 1: editor de texto com lista duplamente ligada (cada no = uma l
 
 ## Grupo
 - Elemento 1: Kennedy Buale - 20251968
-- Elemento 2: (nome, n.o de matricula)
+- Elemento 2: Joaquim Mucuateno - 20262096
 - Elemento 3: (nome, n.o de matricula)
 
 ## Ficheiros
