@@ -1,9 +1,7 @@
 #include <stdio.h>
 #include <stdarg.h>
 #include <string.h>
-#include "../include/lista.h"
-
-/* Programa de teste do TAD. Compilar com lista.c (NAO com main.c). */
+#include "lista.h"
 
 static int total_checks = 0, falhas = 0;
 
@@ -12,7 +10,6 @@ static int total_checks = 0, falhas = 0;
     if (!(cond)) { falhas++; printf("  FALHOU (linha %d): %s\n", __LINE__, #cond); } \
 } while (0)
 
-/* texto da linha na posicao i (0 = primeira) */
 static const char *no_pos(const Editor *e, int i)
 {
     const Linha *p = e->inicio;
@@ -20,7 +17,6 @@ static const char *no_pos(const Editor *e, int i)
     return p ? p->texto : "<sem linha>";
 }
 
-/* posicao do cursor (0 = primeira), -1 se NULL ou fora da lista */
 static int cursor_pos(const Editor *e)
 {
     const Linha *p;
@@ -31,7 +27,6 @@ static int cursor_pos(const Editor *e)
     return -1;
 }
 
-/* verifica as ligacoes: ant/prox coerentes, inicio/fim certos, total certo */
 static int consistente(const Editor *e)
 {
     const Linha *p;
@@ -48,7 +43,6 @@ static int consistente(const Editor *e)
     return n == e->total && cursor_pos(e) >= 0;
 }
 
-/* igual(e, 3, "A", "B", "C"): lista tem exatamente estas linhas, por ordem, e esta consistente */
 static int igual(const Editor *e, int n, ...)
 {
     va_list ap;
@@ -96,23 +90,23 @@ int main(void)
     CHECK(editor_inserir_depois(e, "C") == 0);
     CHECK(igual(e, 3, "A", "B", "C"));
     CHECK(strcmp(txt_cursor(e), "C") == 0);
-    CHECK(editor_inserir_antes(e, "X") == 0);          /* antes de C */
+    CHECK(editor_inserir_antes(e, "X") == 0);
     CHECK(igual(e, 4, "A", "B", "X", "C"));
     CHECK(strcmp(txt_cursor(e), "X") == 0);
 
     printf("4) inserir antes da primeira linha\n");
-    CHECK(editor_mover_cima(e) == 0 && editor_mover_cima(e) == 0);   /* cursor em A */
+    CHECK(editor_mover_cima(e) == 0 && editor_mover_cima(e) == 0);
     CHECK(editor_inserir_antes(e, "P") == 0);
     CHECK(igual(e, 5, "P", "A", "B", "X", "C"));
     CHECK(e->inicio != NULL && strcmp(e->inicio->texto, "P") == 0);
 
     printf("5) mover cima / baixo e limites\n");
-    CHECK(editor_mover_cima(e) == -1);                  /* ja esta em P */
+    CHECK(editor_mover_cima(e) == -1);
     CHECK(strcmp(txt_cursor(e), "P") == 0);
     CHECK(editor_mover_baixo(e) == 0 && strcmp(txt_cursor(e), "A") == 0);
     CHECK(editor_mover_baixo(e) == 0 && editor_mover_baixo(e) == 0);
     CHECK(editor_mover_baixo(e) == 0 && strcmp(txt_cursor(e), "C") == 0);
-    CHECK(editor_mover_baixo(e) == -1);                 /* ultima linha */
+    CHECK(editor_mover_baixo(e) == -1);
     CHECK(strcmp(txt_cursor(e), "C") == 0);
 
     printf("6) editar\n");
@@ -126,40 +120,40 @@ int main(void)
     CHECK(cursor_pos(e) == 5);
 
     printf("8) trocar linhas adjacentes\n");
-    CHECK(editor_trocar_com_seguinte(e) == -1);         /* cursor na ultima */
+    CHECK(editor_trocar_com_seguinte(e) == -1);
     CHECK(editor_mover_cima(e) == 0 && editor_mover_cima(e) == 0
-          && editor_mover_cima(e) == 0 && editor_mover_cima(e) == 0);   /* cursor em A */
+          && editor_mover_cima(e) == 0 && editor_mover_cima(e) == 0);
     CHECK(strcmp(txt_cursor(e), "A") == 0);
-    CHECK(editor_trocar_com_seguinte(e) == 0);          /* P A B ... -> P B A ... */
+    CHECK(editor_trocar_com_seguinte(e) == 0);
     CHECK(igual(e, 6, "P", "B", "A", "X", "Z", "Z"));
     CHECK(strcmp(txt_cursor(e), "A") == 0 && cursor_pos(e) == 2);
-    CHECK(editor_trocar_com_anterior(e) == 0);          /* volta atras */
+    CHECK(editor_trocar_com_anterior(e) == 0);
     CHECK(igual(e, 6, "P", "A", "B", "X", "Z", "Z"));
     CHECK(strcmp(txt_cursor(e), "A") == 0 && cursor_pos(e) == 1);
-    CHECK(editor_trocar_com_anterior(e) == 0);          /* A passa a ser a primeira */
+    CHECK(editor_trocar_com_anterior(e) == 0);
     CHECK(igual(e, 6, "A", "P", "B", "X", "Z", "Z"));
     CHECK(e->inicio != NULL && strcmp(e->inicio->texto, "A") == 0);
     CHECK(editor_trocar_com_anterior(e) == -1);
-    CHECK(editor_desfazer(e) == -1);                    /* trocar limpa o undo */
+    CHECK(editor_desfazer(e) == -1);
 
     printf("9) apagar: primeira, meio, ultima\n");
-    CHECK(editor_apagar(e) == 0);                       /* apaga A (inicio) */
+    CHECK(editor_apagar(e) == 0);
     CHECK(igual(e, 5, "P", "B", "X", "Z", "Z"));
-    CHECK(strcmp(txt_cursor(e), "P") == 0);             /* cursor vai para o seguinte */
-    CHECK(editor_mover_baixo(e) == 0 && editor_mover_baixo(e) == 0);   /* cursor em X */
-    CHECK(editor_apagar(e) == 0);                       /* apaga X (meio) */
+    CHECK(strcmp(txt_cursor(e), "P") == 0);
+    CHECK(editor_mover_baixo(e) == 0 && editor_mover_baixo(e) == 0);
+    CHECK(editor_apagar(e) == 0);
     CHECK(igual(e, 4, "P", "B", "Z", "Z"));
     CHECK(strcmp(txt_cursor(e), "Z") == 0 && cursor_pos(e) == 2);
-    CHECK(editor_mover_baixo(e) == 0);                  /* cursor na ultima */
-    CHECK(editor_apagar(e) == 0);                       /* apaga a ultima */
+    CHECK(editor_mover_baixo(e) == 0);
+    CHECK(editor_apagar(e) == 0);
     CHECK(igual(e, 3, "P", "B", "Z"));
-    CHECK(cursor_pos(e) == 2);                          /* cursor vai para a anterior */
+    CHECK(cursor_pos(e) == 2);
 
     printf("10) desfazer remocao\n");
     CHECK(editor_desfazer(e) == 0);
     CHECK(igual(e, 4, "P", "B", "Z", "Z"));
-    CHECK(cursor_pos(e) == 3);                          /* cursor na linha restaurada */
-    CHECK(editor_desfazer(e) == -1);                    /* so ha um nivel */
+    CHECK(cursor_pos(e) == 3);
+    CHECK(editor_desfazer(e) == -1);
 
     printf("11) desfazer insercao\n");
     CHECK(editor_inserir_depois(e, "N") == 0);
@@ -171,7 +165,7 @@ int main(void)
 
     printf("12) desfazer remocao do primeiro (inicio muda e volta)\n");
     CHECK(editor_mover_cima(e) == 0 && editor_mover_cima(e) == 0
-          && editor_mover_cima(e) == 0);                /* cursor em P */
+          && editor_mover_cima(e) == 0);
     CHECK(editor_apagar(e) == 0);
     CHECK(igual(e, 3, "B", "Z", "Z"));
     CHECK(editor_desfazer(e) == 0);
@@ -185,7 +179,7 @@ int main(void)
     CHECK(editor_vazio(e));
     CHECK(e->cursor == NULL && e->inicio == NULL && e->fim == NULL);
     CHECK(editor_apagar(e) == -1);
-    CHECK(editor_desfazer(e) == 0);                     /* repoe a ultima linha removida */
+    CHECK(editor_desfazer(e) == 0);
     CHECK(igual(e, 1, "Z"));
 
     editor_liberar(e);

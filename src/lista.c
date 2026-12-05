@@ -1,10 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
-#include "../include/lista.h"
+#include "lista.h"
 
-/* Liberta o no destacado de uma remocao anterior e limpa o registo de undo.
- * Chamar antes de registar uma nova insercao/remocao em e->ultima. */
 static void limpar_undo(Editor *e)
 {
     if (e->ultima.tipo == OP_REMOCAO && e->ultima.no != NULL)
@@ -12,6 +10,22 @@ static void limpar_undo(Editor *e)
     e->ultima.tipo = OP_NENHUMA;
     e->ultima.no = NULL;
     e->ultima.anterior = NULL;
+}
+
+static void trocar_adjacentes(Editor *e, Linha *a)
+{
+    Linha *b = a->prox;
+    Linha *antes = a->ant;
+    Linha *depois = b->prox;
+
+    if (antes != NULL) antes->prox = b;
+    else               e->inicio = b;
+    b->ant = antes;
+    b->prox = a;
+    a->ant = b;
+    a->prox = depois;
+    if (depois != NULL) depois->ant = a;
+    else                e->fim = a;
 }
 
 Editor *editor_criar(void)
@@ -95,18 +109,56 @@ int editor_inserir_antes(Editor *e, const char *texto)
     return 0;
 }
 
-int editor_editar(Editor *e, const char *texto)
+int editor_inserir_depois(Editor *e, const char *texto)
 {
-    if (e == NULL || e->cursor == NULL || texto == NULL) return -1;
+    Linha *novo, *p;
 
-    strncpy(e->cursor->texto, texto, MAX_TEXTO - 1);
-    e->cursor->texto[MAX_TEXTO - 1] = '\0';
+    if (e == NULL || texto == NULL) return -1;
+
+    novo = (Linha *) malloc(sizeof(Linha));
+    if (novo == NULL) return -1;
+    strncpy(novo->texto, texto, MAX_TEXTO - 1);
+    novo->texto[MAX_TEXTO - 1] = '\0';
+
+    p = e->cursor;
+    if (p == NULL) {
+        novo->ant = NULL;
+        novo->prox = NULL;
+        e->inicio = novo;
+        e->fim = novo;
+    } else {
+        novo->ant = p;
+        novo->prox = p->prox;
+        if (p->prox != NULL)
+            p->prox->ant = novo;
+        else
+            e->fim = novo;
+        p->prox = novo;
+    }
+    e->cursor = novo;
+    e->total++;
+    limpar_undo(e);
+    e->ultima.tipo = OP_INSERCAO;
+    e->ultima.no = novo;
     return 0;
 }
 
-/* Deixa o no removido DESTACADO (ant = prox = NULL) em e->ultima.no, com
- * e->ultima.anterior = linha que estava antes (NULL se era a primeira).
- * Nao faz free: e o editor_desfazer que o repoe. */
+int editor_mover_cima(Editor *e)
+{
+    if (e == NULL || e->cursor == NULL || e->cursor->ant == NULL) return -1;
+
+    e->cursor = e->cursor->ant;
+    return 0;
+}
+
+int editor_mover_baixo(Editor *e)
+{
+    if (e == NULL || e->cursor == NULL || e->cursor->prox == NULL) return -1;
+
+    e->cursor = e->cursor->prox;
+    return 0;
+}
+
 int editor_apagar(Editor *e)
 {
     Linha *p, *anterior;
@@ -133,55 +185,84 @@ int editor_apagar(Editor *e)
     return 0;
 }
 
-/* O que falta da vossa parte */
-
-int editor_inserir_depois(Editor *e, const char *texto)
+int editor_editar(Editor *e, const char *texto)
 {
-    /* Espelho do editor_inserir_antes: se p->prox == NULL, o novo passa a e->fim. */
-    (void) e; (void) texto;
-    return -1;
-}
+    if (e == NULL || e->cursor == NULL || texto == NULL) return -1;
 
-int editor_mover_cima(Editor *e)
-{
-    /* -1 se nao ha linha acima. */
-    (void) e;
-    return -1;
-}
-
-int editor_mover_baixo(Editor *e)
-{
-    /* -1 se nao ha linha abaixo. */
-    (void) e;
-    return -1;
+    strncpy(e->cursor->texto, texto, MAX_TEXTO - 1);
+    e->cursor->texto[MAX_TEXTO - 1] = '\0';
+    return 0;
 }
 
 int editor_duplicar(Editor *e)
 {
-    /* Pode reutilizar editor_inserir_depois com o texto do cursor. */
-    (void) e;
-    return -1;
+    if (e == NULL || e->cursor == NULL) return -1;
+
+    return editor_inserir_depois(e, e->cursor->texto);
 }
 
 int editor_trocar_com_seguinte(Editor *e)
 {
-    /* Cursor acompanha a linha (ver lista.h). Cuidado com inicio/fim. Chamar limpar_undo(e). */
-    (void) e;
-    return -1;
+    if (e == NULL || e->cursor == NULL || e->cursor->prox == NULL) return -1;
+
+    trocar_adjacentes(e, e->cursor);
+    limpar_undo(e);
+    return 0;
 }
 
 int editor_trocar_com_anterior(Editor *e)
 {
-    /* Simetrico do anterior. */
-    (void) e;
-    return -1;
+    if (e == NULL || e->cursor == NULL || e->cursor->ant == NULL) return -1;
+
+    trocar_adjacentes(e, e->cursor->ant);
+    limpar_undo(e);
+    return 0;
 }
 
 int editor_desfazer(Editor *e)
 {
-    /* OP_INSERCAO: retirar e->ultima.no da lista e liberta-lo; cursor como no apagar.
-     * OP_REMOCAO : religar e->ultima.no a seguir a e->ultima.anterior (ou no inicio).
-     * No fim, e->ultima fica OP_NENHUMA. -1 se nao ha nada a desfazer. */
-    (void) e;
+    Linha *p, *anterior;
+
+    if (e == NULL) return -1;
+
+    if (e->ultima.tipo == OP_INSERCAO) {
+        p = e->ultima.no;
+        if (p->ant != NULL) p->ant->prox = p->prox;
+        else                e->inicio = p->prox;
+        if (p->prox != NULL) p->prox->ant = p->ant;
+        else                 e->fim = p->ant;
+        e->cursor = (p->prox != NULL) ? p->prox : p->ant;
+        e->total--;
+        free(p);
+        e->ultima.tipo = OP_NENHUMA;
+        e->ultima.no = NULL;
+        e->ultima.anterior = NULL;
+        return 0;
+    }
+
+    if (e->ultima.tipo == OP_REMOCAO) {
+        p = e->ultima.no;
+        anterior = e->ultima.anterior;
+        if (anterior == NULL) {
+            p->ant = NULL;
+            p->prox = e->inicio;
+            if (e->inicio != NULL) e->inicio->ant = p;
+            else                   e->fim = p;
+            e->inicio = p;
+        } else {
+            p->ant = anterior;
+            p->prox = anterior->prox;
+            if (anterior->prox != NULL) anterior->prox->ant = p;
+            else                        e->fim = p;
+            anterior->prox = p;
+        }
+        e->cursor = p;
+        e->total++;
+        e->ultima.tipo = OP_NENHUMA;
+        e->ultima.no = NULL;
+        e->ultima.anterior = NULL;
+        return 0;
+    }
+
     return -1;
 }

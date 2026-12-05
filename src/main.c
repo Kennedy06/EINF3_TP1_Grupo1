@@ -1,8 +1,7 @@
 #include <stdio.h>
 #include <string.h>
-#include "../include/lista.h"
+#include "lista.h"
 
-/* Le uma linha de texto (com espacos) e retira o '\n' final. */
 static void ler_linha(const char *pergunta, char *dest, size_t tam)
 {
     printf("%s", pergunta);
