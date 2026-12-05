@@ -5,13 +5,11 @@
 
 static int total_checks = 0, falhas = 0;
 
-/* Regista uma verificação e contabiliza eventuais falhas. */
 #define CHECK(cond) do { \
     total_checks++; \
     if (!(cond)) { falhas++; printf("  FALHOU (linha %d): %s\n", __LINE__, #cond); } \
 } while (0)
 
-/* Retorna o texto da linha que ocupa a posição indicada. */
 static const char *no_pos(const Editor *e, int i)
 {
     const Linha *p = e->inicio;
@@ -19,7 +17,6 @@ static const char *no_pos(const Editor *e, int i)
     return p ? p->texto : "<sem linha>";
 }
 
-/* Retorna a posição atual do cursor ou -1 quando ele não existe. */
 static int cursor_pos(const Editor *e)
 {
     const Linha *p;
@@ -30,7 +27,6 @@ static int cursor_pos(const Editor *e)
     return -1;
 }
 
-/* Confirma a consistência da lista, do cursor e do contador. */
 static int consistente(const Editor *e)
 {
     const Linha *p;
@@ -47,7 +43,6 @@ static int consistente(const Editor *e)
     return n == e->total && cursor_pos(e) >= 0;
 }
 
-/* Compara o conteúdo do editor com a sequência esperada. */
 static int igual(const Editor *e, int n, ...)
 {
     va_list ap;
@@ -62,14 +57,12 @@ static int igual(const Editor *e, int n, ...)
     return ok;
 }
 
-/* Retorna o texto atual ou uma indicação quando não há cursor. */
 static const char *txt_cursor(const Editor *e)
 {
     const char *t = editor_texto_atual(e);
     return t ? t : "<NULL>";
 }
 
-/* Executa os testes automatizados do TAD Editor. */
 int main(void)
 {
     Editor *e = editor_criar();
