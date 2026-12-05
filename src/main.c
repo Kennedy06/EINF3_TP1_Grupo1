@@ -2,6 +2,7 @@
 #include <string.h>
 #include "lista.h"
 
+/* Lê uma linha do teclado e remove o caractere de nova linha. */
 static void ler_linha(const char *pergunta, char *dest, size_t tam)
 {
     printf("%s", pergunta);
@@ -12,6 +13,7 @@ static void ler_linha(const char *pergunta, char *dest, size_t tam)
     dest[strcspn(dest, "\n")] = '\0';
 }
 
+/* Apresenta as opções disponíveis no editor. */
 static void menu(void)
 {
     printf("\n--- Mini-editor ---\n");
@@ -22,6 +24,7 @@ static void menu(void)
     printf("10 Desfazer         0 Sair\n");
 }
 
+/* Ponto de entrada do programa do editor. */
 int main(void)
 {
     Editor *e = editor_criar();

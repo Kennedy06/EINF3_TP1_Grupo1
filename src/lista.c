@@ -3,6 +3,7 @@
 #include <string.h>
 #include "lista.h"
 
+/* Libera a operação anterior e reinicia o estado de desfazer. */
 static void limpar_undo(Editor *e)
 {
     if (e->ultima.tipo == OP_REMOCAO && e->ultima.no != NULL)
@@ -12,6 +13,7 @@ static void limpar_undo(Editor *e)
     e->ultima.anterior = NULL;
 }
 
+/* Troca uma linha com a linha imediatamente seguinte. */
 static void trocar_adjacentes(Editor *e, Linha *a)
 {
     Linha *b = a->prox;
@@ -28,11 +30,13 @@ static void trocar_adjacentes(Editor *e, Linha *a)
     else                e->fim = a;
 }
 
+/* Cria um editor vazio. */
 Editor *editor_criar(void)
 {
     return (Editor *) calloc(1, sizeof(Editor));
 }
 
+/* Libera todas as linhas e o próprio editor. */
 void editor_liberar(Editor *e)
 {
     Linha *p, *seg;
@@ -46,22 +50,26 @@ void editor_liberar(Editor *e)
     free(e);
 }
 
+/* Verifica se o editor não possui linhas. */
 int editor_vazio(const Editor *e)
 {
     return e == NULL || e->total == 0;
 }
 
+/* Retorna a quantidade de linhas do documento. */
 int editor_total(const Editor *e)
 {
     return e == NULL ? 0 : e->total;
 }
 
+/* Retorna o texto da linha atualmente selecionada. */
 const char *editor_texto_atual(const Editor *e)
 {
     if (e == NULL || e->cursor == NULL) return NULL;
     return e->cursor->texto;
 }
 
+/* Imprime as linhas do documento e marca o cursor. */
 void editor_imprimir(const Editor *e)
 {
     const Linha *p;
@@ -75,6 +83,7 @@ void editor_imprimir(const Editor *e)
         printf("%c %3d | %s\n", p == e->cursor ? '>' : ' ', n, p->texto);
 }
 
+/* Insere uma nova linha imediatamente antes do cursor. */
 int editor_inserir_antes(Editor *e, const char *texto)
 {
     Linha *novo, *p;
@@ -109,6 +118,7 @@ int editor_inserir_antes(Editor *e, const char *texto)
     return 0;
 }
 
+/* Insere uma nova linha imediatamente depois do cursor. */
 int editor_inserir_depois(Editor *e, const char *texto)
 {
     Linha *novo, *p;
@@ -143,6 +153,7 @@ int editor_inserir_depois(Editor *e, const char *texto)
     return 0;
 }
 
+/* Move o cursor para a linha anterior. */
 int editor_mover_cima(Editor *e)
 {
     if (e == NULL || e->cursor == NULL || e->cursor->ant == NULL) return -1;
@@ -151,6 +162,7 @@ int editor_mover_cima(Editor *e)
     return 0;
 }
 
+/* Move o cursor para a linha seguinte. */
 int editor_mover_baixo(Editor *e)
 {
     if (e == NULL || e->cursor == NULL || e->cursor->prox == NULL) return -1;
@@ -159,6 +171,7 @@ int editor_mover_baixo(Editor *e)
     return 0;
 }
 
+/* Remove a linha atual e reposiciona o cursor. */
 int editor_apagar(Editor *e)
 {
     Linha *p, *anterior;
@@ -185,6 +198,7 @@ int editor_apagar(Editor *e)
     return 0;
 }
 
+/* Substitui o texto da linha atual. */
 int editor_editar(Editor *e, const char *texto)
 {
     if (e == NULL || e->cursor == NULL || texto == NULL) return -1;
@@ -194,6 +208,7 @@ int editor_editar(Editor *e, const char *texto)
     return 0;
 }
 
+/* Duplica a linha atual logo depois dela. */
 int editor_duplicar(Editor *e)
 {
     if (e == NULL || e->cursor == NULL) return -1;
@@ -201,6 +216,7 @@ int editor_duplicar(Editor *e)
     return editor_inserir_depois(e, e->cursor->texto);
 }
 
+/* Troca a linha atual com a linha seguinte. */
 int editor_trocar_com_seguinte(Editor *e)
 {
     if (e == NULL || e->cursor == NULL || e->cursor->prox == NULL) return -1;
@@ -210,6 +226,7 @@ int editor_trocar_com_seguinte(Editor *e)
     return 0;
 }
 
+/* Troca a linha atual com a linha anterior. */
 int editor_trocar_com_anterior(Editor *e)
 {
     if (e == NULL || e->cursor == NULL || e->cursor->ant == NULL) return -1;
@@ -219,6 +236,7 @@ int editor_trocar_com_anterior(Editor *e)
     return 0;
 }
 
+/* Desfaz a última inserção ou remoção realizada. */
 int editor_desfazer(Editor *e)
 {
     Linha *p, *anterior;
